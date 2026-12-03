@@ -14,7 +14,7 @@ app.innerHTML = `
     <p>the city in a globe</p>
   </header>
   <footer>
-    <p id="hint">Drag the globe to shake it. Drag beside it to turn it.</p>
+    <p id="hint">A demon has hold of the city. Drag the globe to shake it, drag beside it to turn it.</p>
     <div>
       <button id="shake" type="button">Shake</button>
       <button id="under" type="button">Look underneath</button>
@@ -114,7 +114,7 @@ const resize = () => {
   const px = Math.max(2, Math.round(Math.min(viewW * 1.1, viewH) / 330));
   renderer.setSize(Math.ceil(viewW / px), Math.ceil(viewH / px), false);
   camera.aspect = viewW / viewH;
-  DIST = 43 * Math.max(1, 0.85 / camera.aspect); // step back on tall, narrow screens
+  DIST = 49 * Math.max(1, 0.85 / camera.aspect); // step back on tall, narrow screens
   camera.updateProjectionMatrix();
 };
 
@@ -710,8 +710,8 @@ const SPEECH = [
   'That our lives… our lives are worth living.',
 ];
 const SHAKEN = [
-  'Who shook the globe?! Hold on to your hats!',
-  'Stay calm! It is only a giant hand again.',
+  'The demon has us again! Hold on to your hats!',
+  'Stay calm! It is only the demon again.',
   'Mind the mana! It gets in everything.',
 ];
 let line = SPEECH[0]!;
@@ -746,7 +746,7 @@ const last = { x: 0, y: 0 };
 const start = { x: 0, y: 0 };
 const camRight = new THREE.Vector3();
 const camUp = new THREE.Vector3();
-let DIST = 43;
+let DIST = 49;
 
 window.addEventListener('resize', resize);
 resize();
@@ -844,6 +844,115 @@ window.addEventListener('devicemotion', (e) => {
 
 if (lookingUnder) underBtn.textContent = 'Look from above';
 
+// ---------- the demon ----------
+// He stands behind the globe wherever it is looked at from, with a claw on each side of it.
+
+const demon = new THREE.Group();
+scene.add(demon);
+const D = { skin: 0x4a1626, skinLight: 0x6e2233, horn: 0x241720, bone: 0xcbb89a, eye: 0xffa030 };
+const demonHead = new THREE.Group();
+const demonEyes: THREE.Mesh[] = [];
+{
+  const skull = box(9, 8, 7, toon(D.skin));
+  const brow = box(9.6, 1.4, 1.6, toon(D.horn));
+  brow.position.set(0, 1.9, 3.4);
+  brow.rotation.x = 0.2;
+  const nose = box(1.6, 3, 1.4, toon(D.skinLight));
+  nose.position.set(0, -0.2, 3.9);
+  const jaw = box(7, 3, 6, toon(D.skinLight));
+  jaw.position.set(0, -5, 0.6);
+  const mouth = box(5, 0.7, 0.4, glow(0xff5a1f));
+  mouth.position.set(0, -3.9, 3.5);
+  demonHead.add(skull, brow, nose, jaw, mouth);
+  for (const s of [-1, 1]) {
+    const eye = box(2.1, 0.8, 0.5, glow(D.eye));
+    eye.position.set(s * 2.4, 0.7, 3.6);
+    eye.rotation.z = s * 0.22;
+    demonEyes.push(eye);
+    for (const x of [1.2, 2.4]) {
+      const fang = cone(0.45, 1.5, 4, toon(D.bone));
+      fang.position.set(s * x, -3.2, 3.6);
+      demonHead.add(fang);
+    }
+    // Horns: three thick segments sweeping out and up, ending in a bone tip.
+    const steps: [number, number, number, number][] = [
+      [5.6, 3.6, 2.2, 0.9],
+      [8.2, 5.6, 1.8, 0.45],
+      [9.6, 8.4, 1.3, 0.1],
+    ];
+    for (const [x, y, w, tilt] of steps) {
+      const seg = box(w, 3.6, w, toon(D.horn));
+      seg.position.set(s * x, y, -0.5);
+      seg.rotation.z = -s * tilt;
+      demonHead.add(seg);
+    }
+    const tip = cone(0.75, 2.4, 4, toon(D.bone));
+    tip.position.set(s * 9.8, 11.2, -0.5);
+    demonHead.add(eye, tip);
+  }
+  demonHead.position.set(0, 13, -13.5);
+  const neck = box(6, 6, 5, toon(D.skin));
+  neck.position.set(0, 6, -15);
+  const chest = box(34, 14, 9, toon(D.skin));
+  chest.position.set(0, -3, -19);
+  demon.add(demonHead, neck, chest);
+  for (const s of [-1, 1]) {
+    const pad = box(8, 5, 10, toon(D.horn));
+    pad.position.set(s * 15, 5, -18);
+    const spike = cone(1.6, 5, 4, toon(D.bone));
+    spike.position.set(s * 16, 9.5, -18);
+    spike.rotation.z = -s * 0.4;
+    demon.add(pad, spike);
+  }
+}
+
+const makeHand = (s: number) => {
+  const hand = new THREE.Group();
+  const palm = box(1.8, 7.5, 5.5, toon(D.skin));
+  hand.add(palm);
+  for (let i = 0; i < 4; i++) {
+    const finger = new THREE.Group();
+    const bone = box(1.3, 1.3, 5.2, toon(D.skinLight));
+    bone.position.z = 2.6;
+    const claw = cone(0.6, 1.8, 4, toon(D.bone));
+    claw.rotation.x = Math.PI / 2;
+    claw.position.z = 6;
+    finger.add(bone, claw);
+    finger.position.set(0, -2.9 + i * 1.95, 2.4);
+    finger.rotation.y = -s * 0.42;
+    hand.add(finger);
+  }
+  const arm = box(3.4, 3.4, 1, toon(D.skin));
+  demon.add(hand, arm);
+  return { hand, arm, s, shoulder: new THREE.Vector3(s * 14.5, 2, -16) };
+};
+const demonHands = [makeHand(-1), makeHand(1)];
+let grip = 0;
+let bored = 0;
+let swayAmount = 0;
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
+
+const stepDemon = (dt: number, t: number, az: number) => {
+  demon.rotation.y = az;
+  const want = grabbing || autoShake > 0 || energy > 2.5 ? 1 : 0;
+  grip += (want - grip) * Math.min(1, dt * (want ? 14 : 2.5));
+  // The globe's place as the demon sees it.
+  const local = tmp.copy(globePos).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -az);
+  for (const h of demonHands) {
+    h.hand.position.set(local.x + h.s * (R + 2.6 - grip * 1.5), local.y - 1 + Math.sin(t * 1.1 + h.s) * 0.25, local.z - 1.5);
+    h.hand.rotation.z = h.s * 0.08 * (1 - grip);
+    const d = tmp2.copy(h.hand.position).sub(h.shoulder);
+    const len = d.length();
+    h.arm.position.copy(h.shoulder).addScaledVector(d, 0.5);
+    h.arm.quaternion.setFromUnitVectors(Z_AXIS, d.divideScalar(len));
+    h.arm.scale.z = len;
+  }
+  demonHead.rotation.z = -local.x * 0.03 + Math.sin(t * 0.5) * 0.03;
+  demonHead.rotation.x = 0.16 + grip * 0.08;
+  demonHead.position.y = 13 + Math.sin(t * 0.8) * 0.2;
+  for (const e of demonEyes) e.scale.y = 1 + grip * 0.9 + Math.sin(t * 7) * 0.08 * grip;
+};
+
 // ---------- the loop ----------
 
 const tmp = new THREE.Vector3();
@@ -920,7 +1029,8 @@ const step = (dt: number) => {
 
   // Camera: turn by hand, sway gently when left alone.
   elevation += (elevationGoal - elevation) * Math.min(1, dt * 4);
-  const sway = idle > 4 ? Math.sin(time * 0.17) * 0.22 * Math.min(1, (idle - 4) / 3) : 0;
+  swayAmount += ((idle > 4 ? 1 : 0) - swayAmount) * Math.min(1, dt * 0.8);
+  const sway = Math.sin(time * 0.17) * 0.22 * swayAmount;
   const az = azimuth + sway;
   camera.position.set(Math.sin(az) * Math.cos(elevation) * DIST, Math.sin(elevation) * DIST - 2.2, Math.cos(az) * Math.cos(elevation) * DIST);
   camera.lookAt(0, -2.2, 0);
@@ -944,6 +1054,14 @@ const step = (dt: number) => {
   globePos.addScaledVector(globeVel, dt);
   globe.position.copy(globePos);
   globe.rotation.z = -globePos.dot(camRight) * 0.045;
+
+  stepDemon(dt, time, az);
+  // Left alone, he gets bored and shakes it himself.
+  bored = idle < 0.1 ? 0 : bored + dt;
+  if (bored > 22) {
+    bored = 0;
+    autoShake = 0.7;
+  }
 
   const inv = dt > 0 ? 1 / dt : 0;
   const ax = (globeVel.x - prevVel.x) * inv;
