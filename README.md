@@ -1,29 +1,25 @@
-# My Advent of AI Slop entry
+# Amaranthe: the city in a globe
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+Day 3 of [Advent of AI Slop](https://advent-of-slop.quesma.com), "Snow globe".
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+**Page:** https://ogrodmichal.github.io/advent-of-slop-03-snow-globe/
 
-## Publishing
+A pixel-art snow globe holding Amaranthe, an invented floating city of mages. The glass is a violet arcane barrier,
+and shaking the globe sends loose mana drifting around instead of snow.
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+- Drag the globe (or press Space, or shake your phone) to shake it. Drag beside it, or use the arrow keys, to turn it.
+- The archmage gives a speech in the plaza, and has things to say about being shaken.
+- Visitors fly in through the barrier and land on the terrace.
+- Underneath, a drain sticks out of the rock. Now and then somebody leaves that way.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+## Sources
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+- [three.js](https://threejs.org) for the 3D scene, rendered at a low resolution and scaled up for the pixel look.
+- No external pictures, sounds or data. The city, its name and its people are made up for this page.
 
-## More
+## How it was made
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
-
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+Built with Claude Code (Claude Fable 5.2, with the repository set up by Claude Opus 5.5). Token count not recorded.
 
 ```sh
 pnpm install
