@@ -1,4 +1,4 @@
-// Amaranthe: a floating mage city inside a snow globe whose glass is an arcane barrier.
+// Dalaran: a floating mage city inside a snow globe whose glass is an arcane barrier.
 // Shake it and loose mana drifts around instead of snow.
 import * as THREE from 'three';
 import './style.css';
@@ -10,7 +10,7 @@ app.innerHTML = `
   <canvas id="scene" aria-label="A pixel-art snow globe holding a floating city of mages"></canvas>
   <div id="speech" hidden></div>
   <header>
-    <h1>Amaranthe</h1>
+    <h1>Dalaran</h1>
     <p>the city in a globe</p>
   </header>
   <footer>
@@ -332,7 +332,7 @@ for (let i = 0; i < 40; i++) {
   city.add(seg);
 }
 
-// ---------- plaza: the archmage and the crowd ----------
+// ---------- plaza: the ronin and the crowd ----------
 
 type Figure = THREE.Group & { userData: { phase: number; baseY: number } };
 const robes = [0x8a5cf0, 0x4f7be0, 0xd8597a, 0x3fa58c, 0xe2a23c, 0x9aa3c7, 0xc45ad0, 0x5b6ee1];
@@ -355,7 +355,7 @@ const dais = cyl(0.5, 0.6, 0.3, 8, toon(C.gold));
 dais.position.set(0, 0.15, PLAZA_Z - 1.05);
 city.add(dais);
 
-const archmage = figure(0x6a35c9, 1.5);
+const ronin = figure(0x6a35c9, 1.5);
 {
   const hat = cone(0.16, 0.34, 4, toon(0x6a35c9));
   hat.position.y = 0.6;
@@ -366,10 +366,10 @@ const archmage = figure(0x6a35c9, 1.5);
   const gem = box(0.1, 0.1, 0.1, glow(C.mana));
   gem.position.set(0.2, 0.7, 0.05);
   gem.name = 'gem';
-  archmage.add(hat, brim, staff, gem);
-  archmage.position.set(0, 0.3, PLAZA_Z - 1.05);
-  archmage.userData.baseY = 0.3;
-  city.add(archmage);
+  ronin.add(hat, brim, staff, gem);
+  ronin.position.set(0, 0.3, PLAZA_Z - 1.05);
+  ronin.userData.baseY = 0.3;
+  city.add(ronin);
 }
 
 const crowd: Figure[] = [];
@@ -697,11 +697,17 @@ const stepMotes = (dt: number, t: number, ax: number, ay: number, az: number, en
 // ---------- the speech ----------
 
 const SPEECH = [
-  'People of Amaranthe! Look up. The barrier holds.',
-  'Visitors: the terrace is for landing, not for parking.',
-  'Loose mana is free to collect. Please form a queue.',
-  'To whoever keeps leaving by the drain: we can all see you.',
-  'The city has not fallen today. Tell your friends.',
+  'Citizen of Dalaran!',
+  'Raise your eyes to the skies and observe!',
+  'Today our world’s destruction has been averted in defiance of our very makers!',
+  'Algalon the Observer, herald of the titans, has been defeated by our brave comrades in the depths of the titan city of Ulduar.',
+  'Algalon was sent here to judge the fate of our world.',
+  'He found a planet whose races had deviated from the titans’ blueprints.',
+  'A planet where not everything had gone according to plan.',
+  'Cold logic deemed our world not worth saving.',
+  'Cold logic, however, does not account for the power of free will.',
+  'It’s up to each of us to prove this is a world worth saving.',
+  'That our lives… our lives are worth living.',
 ];
 const SHAKEN = [
   'Who shook the globe?! Hold on to your hats!',
@@ -957,7 +963,7 @@ const step = (dt: number) => {
 
   stepMotes(dt, time, ax, ay, az2, energy);
 
-  // Orb, crowd, archmage.
+  // Orb, crowd, ronin.
   orb.rotation.y = time * 0.8;
   orb.position.y = 6.9 + 2.75 + Math.sin(time * 1.4) * 0.14;
   orbLight.intensity = 26 + Math.sin(time * 3) * 5 + energy * 5;
@@ -967,8 +973,8 @@ const step = (dt: number) => {
     const leap = jump > 0 ? Math.abs(Math.sin(time * 11 + f.userData.phase)) * 0.3 * jump : 0;
     f.position.y = f.userData.baseY + hop + leap;
   }
-  archmage.position.y = archmage.userData.baseY + Math.abs(Math.sin(time * 3)) * 0.04;
-  archmage.rotation.y = Math.sin(time * 0.6) * 0.35;
+  ronin.position.y = ronin.userData.baseY + Math.abs(Math.sin(time * 3)) * 0.04;
+  ronin.rotation.y = Math.sin(time * 0.6) * 0.35;
 
   for (const f of flyers) stepFlyer(f, time, dt);
 
@@ -1003,14 +1009,14 @@ const step = (dt: number) => {
   puff.visible = puffAge < 0.45;
   if (puff.visible) puff.scale.setScalar(0.4 + puffAge * 4);
 
-  // The speech bubble over the archmage, typed out a letter at a time.
+  // The speech bubble over the ronin, typed out a letter at a time.
   lineAge += dt;
   typed = Math.min(line.length, typed + dt * 26);
   if (lineAge > line.length / 26 + 4.5) {
     lineIndex = (lineIndex + 1) % SPEECH.length;
     say(SPEECH[lineIndex]!);
   }
-  archmage.getWorldPosition(speechAnchor);
+  ronin.getWorldPosition(speechAnchor);
   speechAnchor.y += 1.1;
   const facingPlaza = Math.cos(az) > -0.15 && elevation > -0.3;
   const sp = speechAnchor.project(camera);
